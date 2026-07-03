@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Control Panel</title>
+    <style>
+        :root {
+            --bg: #f64d0a;
+            --panel: #0a1c49;
+            --panel-strong: #180339;
+            --text: #edf2ff;
+            --muted: #9bb4d1;
+            --accent: #38bdf8;
+            --accent-2: #34d399;
+            --border: rgba(255,255,255,0.08);
+            --radius: 18px;
+            --shadow: 0 18px 45px rgba(0,0,0,0.25);
+        }
+
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            color: var(--text);
+            background: #f64d0a;
+            background-image: radial-gradient(circle at top, rgba(255,255,255,0.18), transparent 20%);
+        }
+
+        body.light-theme {
+            --panel: #ffffff;
+            --panel-strong: #f9fafb;
+            --text: #0f172a;
+            --muted: #475569;
+            --accent: #22c55e;
+            --accent-2: #14b8a6;
+            --border: rgba(15,23,42,0.08);
+            background: #f64d0a;
+            background-image: radial-gradient(circle at top, rgba(255,255,255,0.20), transparent 20%);
+        }
+
+        .layout {
+            display: grid;
+            grid-template-columns: 260px 1fr;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            background: rgba(5, 12, 25, 0.96);
+            border-right: 1px solid var(--border);
+            padding: 28px 22px;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .sidebar .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-img {
+            width: 44px;
+            height: 44px;
+            border-radius: 16px;
+            object-fit: contain;
+            border: 1px solid rgba(255,255,255,0.12);
+            background: rgba(255,255,255,0.08);
+        }
+
+        .sidebar h2 {
+            font-size: 1.1rem;
+            margin: 0;
+        }
+
+        .nav-links {
+            display: grid;
+            gap: 10px;
+        }
+
+        .nav-links button {
+            width: 100%;
+            text-align: left;
+            padding: 12px 14px;
+            border-radius: 14px;
+            border: none;
+            background: transparent;
+            color: var(--muted);
+            cursor: pointer;
+            transition: background 0.2s ease, color 0.2s ease;
+        }
+
+        .nav-links button.active,
+        .nav-links button:hover {
+            background: rgba(56,189,248,0.14);
+            color: white;
+        }
+
+        .sidebar-footer {
+            margin-top: auto;
+            font-size: 0.88rem;
+            color: var(--muted);
+        }
+
+        .main-panel {
+            padding: 28px 32px;
+        }
+
+        .header-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .header-bar h1 {
+            margin: 0;
+            font-size: 2rem;
+            letter-spacing: -0.04em;
+        }
+
+        .header-bar .header-meta {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .btn-primary {
+            border: none;
+            border-radius: 14px;
+            padding: 12px 18px;
+            background: linear-gradient(135deg, var(--accent), var(--accent-2));
+            color: #03121f;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+        }
+
+        .btn-primary:hover { transform: translateY(-1px); }
+
+        .section {
+            display: none;
+            animation: fadeIn 0.25s ease;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 16px;
+            margin-bottom: 28px;
+        }
+
+        .stat-card {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 18px;
+            box-shadow: var(--shadow);
+        }
+
+        .stat-card h3 {
+            margin: 0 0 8px;
+            font-size: 0.95rem;
+            color: var(--muted);
+        }
+
+        .stat-card p {
+            margin: 0;
+            font-size: 1.85rem;
+            font-weight: 800;
+            color: white;
+        }
+
+        .card {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 20px;
+            box-shadow: var(--shadow);
+        }
+
+        .card h2 {
+            margin: 0 0 12px;
+            font-size: 1.25rem;
+        }
+
+        .form-row,
+        .table-header,
+        .setting-row,
+        .control-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 14px;
+            margin-bottom: 16px;
+        }
+
+        label {
+            display: block;
+            font-size: 0.92rem;
+            color: var(--muted);
+            margin-bottom: 6px;
+        }
+
+        input,
+        select,
+        textarea {
+            width: 100%;
+            border-radius: 14px;
+            border: 1px solid rgba(255,255,255,0.12);
+            background: rgba(255,255,255,0.04);
+            color: white;
+            padding: 12px 14px;
+        }
+
+        textarea { min-height: 118px; resize: vertical; }
+
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 16px;
+        }
+
+        .table th,
+        .table td {
+            padding: 14px 12px;
+            border-bottom: 1px solid var(--border);
+            text-align: left;
+            color: var(--text);
+        }
+
+        .table th {
+            color: var(--muted);
+            font-weight: 600;
+        }
+
+        .table tbody tr:hover {
+            background: rgba(56,189,248,0.06);
+        }
+
+        .action-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 16px;
+        }
+
+        .alert {
+            padding: 14px 16px;
+            border-radius: 16px;
+            background: rgba(56,189,248,0.12);
+            border: 1px solid rgba(56,189,248,0.18);
+            margin-top: 18px;
+            color: var(--text);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 980px) {
+            .layout { grid-template-columns: 1fr; }
+            .sidebar { position: relative; width: 100%; height: auto; }
+            .main-panel { padding: 22px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="layout">
+        <aside class="sidebar">
+            <div class="brand">
+                <img src="logo.png.jpeg" alt="Attendance Logo" class="logo-img">
+                <div>
+                    <h2>Admin Control</h2>
+                </div>
+            </div>
+
+            <div class="nav-links">
+                <button class="nav-btn active" data-target="overview">Overview</button>
+                <button class="nav-btn" data-target="attendance">Attendance</button>
+                <button class="nav-btn" data-target="subjects">Subjects</button>
+                <button class="nav-btn" data-target="reports">Reports</button>
+                <button class="nav-btn" data-target="departments">Departments</button>
+                <button class="nav-btn" data-target="users">Users</button>
+                <button class="nav-btn" data-target="settings">Settings</button>
+                <button class="nav-btn" onclick="window.location.href='login.html'">Logout</button>
+            </div>
+
+            <div class="sidebar-footer">
+                Admins can manage all dashboard functions from one place.
+            </div>
+        </aside>
+
+        <main class="main-panel">
+            <div class="header-bar">
+                <div>
+                    <h1>Administrator Dashboard</h1>
+                    <p style="color: var(--muted); font-size: 0.98rem;">Control attendance, subjects, reports, and users without switching pages.</p>
+                </div>
+                <button class="btn-primary" onclick="window.location.reload()">Refresh Data</button>
+            </div>
+
+            <section id="overview" class="section active">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <h3>Total Users</h3>
+                        <p id="totalUsers">Loading...</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Total Teachers</h3>
+                        <p id="totalTeachers">Loading...</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Total Students</h3>
+                        <p id="totalStudents">Loading...</p>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Student Share</h3>
+                        <p id="attendancePercent">--</p>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2>Admin Summary</h2>
+                    <p>Use the navigation panel to access attendance, subject management, user operations, and reports. The fine system has been removed from this admin view to keep administration focused on core operations.</p>
+                </div>
+            </section>
+
+            <section id="attendance" class="section">
+                <div class="card">
+                    <h2>Attendance Management</h2>
+                    <div class="form-row">
+                        <div>
+                            <label for="adminForm">Form / Year</label>
+                            <select id="adminForm">
+                                <option value="1">1st Year</option>
+                                <option value="2">2nd Year</option>
+                                <option value="3">3rd Year</option>
+                                <option value="4">4th Year</option>
+                            </select>
+                        </div>
+                            <div>
+                            <label for="adminSemester">Semester</label>
+                            <select id="adminSemester">
+                                <option value="odd">Odd</option>
+                                <option value="even">Even</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="adminDepartment">Department</label>
+                            <select id="adminDepartment"></select>
+                        </div>
+                        <div>
+                            <label for="adminSubject">Subject</label>
+                            <select id="adminSubject"></select>
+                        </div>
+                        <div>
+                            <label for="adminDate">Date</label>
+                            <input type="date" id="adminDate" />
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="table-header">
+                            <div>
+                                <h3>Student Attendance</h3>
+                                <p style="color: var(--muted); margin: 0;">Mark attendance for the selected class.</p>
+                            </div>
+                            <div class="action-bar">
+                                <button class="btn-primary" id="selectAllBtn">Select All</button>
+                                <button class="btn-primary" id="deselectAllBtn">Deselect All</button>
+                            </div>
+                        </div>
+
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Roll No.</th>
+                                    <th>Name</th>
+                                    <th>Status</th>
+                                    <th>Notes</th>
+                                </tr>
+                            </thead>
+                            <tbody id="attendanceTableBody"></tbody>
+                        </table>
+
+                        <div class="action-bar">
+                            <button class="btn-primary" id="saveAttendanceBtn">Save Attendance</button>
+                            <button class="btn-primary" id="exportAttendanceBtn">Export CSV</button>
+                        </div>
+                        <div id="attendanceAlert" class="alert" style="display:none;"></div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="subjects" class="section">
+                <div class="card">
+                    <h2>Subject Management</h2>
+                    <div class="form-row">
+                        <div>
+                            <label for="subjectName">Subject Name</label>
+                            <input id="subjectName" type="text" placeholder="Database Systems" />
+                        </div>
+                        <div>
+                            <label for="subjectCode">Subject Code</label>
+                            <input id="subjectCode" type="text" placeholder="CS302" />
+                        </div>
+                        <div>
+                            <label for="subjectType">Type</label>
+                            <select id="subjectType">
+                                <option value="theory">Theory</option>
+                                <option value="practical">Practical</option>
+                                <option value="both">Theory + Practical</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label>&nbsp;</label>
+                            <button class="btn-primary" id="addSubjectBtn">Add Subject</button>
+                        </div>
+                    </div>
+
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Code</th>
+                                <th>Name</th>
+                                <th>Type</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="subjectsTableBody"></tbody>
+                    </table>
+                    <div id="subjectsAlert" class="alert" style="display:none;"></div>
+                </div>
+            </section>
+
+            <section id="reports" class="section">
+                <div class="card">
+                    <h2>Report Generator</h2>
+                    <div class="form-row">
+                        <div>
+                            <label for="reportForm">Form / Year</label>
+                            <select id="reportForm">
+                                <option value="1">1st Year</option>
+                                <option value="2">2nd Year</option>
+                                <option value="3">3rd Year</option>
+                                <option value="4">4th Year</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="reportSemester">Semester</label>
+                            <select id="reportSemester">
+                                <option value="odd">Odd</option>
+                                <option value="even">Even</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="reportDepartment">Department</label>
+                            <select id="reportDepartment"></select>
+                        </div>
+                        <div>
+                            <label for="reportSubject">Subject</label>
+                            <select id="reportSubject"></select>
+                        </div>
+                        <div>
+                            <label>&nbsp;</label>
+                            <button class="btn-primary" id="generateReportBtn">Generate Report</button>
+                        </div>
+                    </div>
+
+                    <div id="reportContent" class="card" style="margin-top: 18px;">
+                        <h3>Report Preview</h3>
+                        <p style="color: var(--muted);">Select filters and generate a report for attendance trends.</p>
+                        <div id="reportResult" style="margin-top: 16px; color: var(--text);"></div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="departments" class="section">
+                <div class="card">
+                    <h2>Department Data Upload</h2>
+                    <div class="form-row">
+                        <div>
+                            <label for="departmentSelect">Department</label>
+                            <select id="departmentSelect"></select>
+                        </div>
+                        <div>
+                            <label for="departmentFile">Upload Department File</label>
+                            <input id="departmentFile" type="file" accept=".csv,.json" />
+                        </div>
+                        <div>
+                            <label>&nbsp;</label>
+                            <button class="btn-primary" id="uploadDepartmentBtn">Upload</button>
+                        </div>
+                    </div>
+                    <div id="departmentsAlert" class="alert" style="display:none;"></div>
+                    <div class="card" id="uploadedDepartmentData" style="margin-top: 18px;">
+                        <h3>Uploaded Data Preview</h3>
+                        <p style="color: var(--muted); margin: 0 0 12px;">Upload CSV or JSON files for Technical, Management, or other departments.</p>
+                        <pre id="uploadPreview" style="color: var(--text); white-space: pre-wrap; max-height: 320px; overflow:auto;"></pre>
+                    </div>
+                </div>
+            </section>
+
+            <section id="users" class="section">
+                <div class="card">
+                    <h2>User Management</h2>
+                    <div class="form-row">
+                        <div>
+                            <label for="newUserName">Full Name</label>
+                            <input id="newUserName" type="text" placeholder="John Doe" />
+                        </div>
+                        <div>
+                            <label for="newUserEmail">Email</label>
+                            <input id="newUserEmail" type="email" placeholder="john@example.com" />
+                        </div>
+                        <div>
+                            <label for="newUserRole">Role</label>
+                            <select id="newUserRole">
+                                <option value="Student">Student</option>
+                                <option value="Teacher">Teacher</option>
+                                <option value="Admin">Admin</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label>&nbsp;</label>
+                            <button class="btn-primary" id="addUserBtn">Add User</button>
+                        </div>
+                    </div>
+
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Role</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="usersTableBody"></tbody>
+                    </table>
+                    <div id="usersAlert" class="alert" style="display:none;"></div>
+                </div>
+            </section>
+
+            <section id="settings" class="section">
+                <div class="card">
+                    <h2>Admin Settings</h2>
+                    <div class="form-row">
+                        <div>
+                            <label for="defaultYear">Default Year</label>
+                            <select id="defaultYear">
+                                <option value="1">1st Year</option>
+                                <option value="2">2nd Year</option>
+                                <option value="3">3rd Year</option>
+                                <option value="4">4th Year</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="defaultSemester">Default Semester</label>
+                            <select id="defaultSemester">
+                                <option value="odd">Odd</option>
+                                <option value="even">Even</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="themeMode">Theme Mode</label>
+                            <select id="themeMode">
+                                <option value="dark">Dark</option>
+                                <option value="light">Light</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="action-bar">
+                        <button class="btn-primary" id="saveSettingsBtn">Save Settings</button>
+                    </div>
+                    <div id="settingsAlert" class="alert" style="display:none;"></div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:8080/api';
+        const SESSION_KEY = 'currentUser';
+
+        const sampleDepartments = [
+            { code: 'technical', name: 'Technical' },
+            { code: 'management', name: 'Management' },
+            { code: 'science', name: 'Science' },
+            { code: 'commerce', name: 'Commerce' }
+        ];
+
+        const uploadedDepartments = {};
+
+        const sampleStudents = [
+            { roll: 'CS101', name: 'Aman Verma' },
+            { roll: 'CS102', name: 'Priya Singh' },
+            { roll: 'CS103', name: 'Ravi Kumar' },
+            { roll: 'CS104', name: 'Neha Sharma' }
+        ];
+
+        const sampleSubjects = [
+            { code: 'CS201', name: 'DBMS' },
+            { code: 'CS202', name: 'OOP' },
+            { code: 'CS203', name: 'AI' }
+        ];
+
+        const users = [
+            { name: 'Admin User', email: 'admin@attendance.com', role: 'Admin' },
+            { name: 'Teacher Leo', email: 'leo@attendance.com', role: 'Teacher' },
+            { name: 'Student Maya', email: 'maya@attendance.com', role: 'Student' }
+        ];
+
+        const sections = document.querySelectorAll('.section');
+        document.querySelectorAll('.nav-btn').forEach(button => {
+            button.addEventListener('click', () => {
+                document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+                button.classList.add('active');
+                const target = button.dataset.target;
+                sections.forEach(section => section.classList.toggle('active', section.id === target));
+            });
+        });
+
+        function setOptions(select, items, includeEmpty = false) {
+            select.innerHTML = items.map(item => `<option value="${item.code}">${item.name}</option>`).join('');
+        }
+
+        function renderAttendanceTable() {
+            const tbody = document.getElementById('attendanceTableBody');
+            tbody.innerHTML = sampleStudents.map(student => `
+                <tr>
+                    <td>${student.roll}</td>
+                    <td>${student.name}</td>
+                    <td><select class="attendance-status"><option value="Present">Present</option><option value="Absent">Absent</option></select></td>
+                    <td><input type="text" placeholder="Notes" style="width:100%; padding:8px; border-radius:10px; border:1px solid rgba(255,255,255,0.12); background: rgba(255,255,255,0.04); color:white;" /></td>
+                </tr>
+            `).join('');
+        }
+
+        function renderSubjectsTable() {
+            const tbody = document.getElementById('subjectsTableBody');
+            tbody.innerHTML = sampleSubjects.map((subject, index) => `
+                <tr>
+                    <td>${subject.code}</td>
+                    <td>${subject.name}</td>
+                    <td>${subject.type || 'Theory'}</td>
+                    <td><button class="btn-primary" data-index="${index}" onclick="removeSubject(event)">Remove</button></td>
+                </tr>
+            `).join('');
+            setOptions(document.getElementById('adminSubject'), sampleSubjects);
+            setOptions(document.getElementById('reportSubject'), sampleSubjects);
+        }
+
+        function renderUsersTable() {
+            const tbody = document.getElementById('usersTableBody');
+            tbody.innerHTML = users.map((user, index) => `
+                <tr>
+                    <td>${user.name}</td>
+                    <td>${user.email}</td>
+                    <td>${user.role}</td>
+                    <td><button class="btn-primary" data-index="${index}" onclick="removeUser(event)">Delete</button></td>
+                </tr>
+            `).join('');
+        }
+
+        function handleDepartmentUpload(event) {
+            event.preventDefault();
+            const fileInput = document.getElementById('departmentFile');
+            const department = document.getElementById('departmentSelect').value;
+            if (!fileInput.files || !fileInput.files.length) {
+                showAlert('departmentsAlert', 'Please choose a department file to upload.');
+                return;
+            }
+            const file = fileInput.files[0];
+            const reader = new FileReader();
+            reader.onload = () => {
+                const content = reader.result;
+                uploadedDepartments[department] = {
+                    fileName: file.name,
+                    fileSize: Math.round(file.size / 1024),
+                    preview: content.substring(0, 2000)
+                };
+                document.getElementById('uploadPreview').textContent = `Department: ${getSelectedText(document.getElementById('departmentSelect'))}\nFile: ${file.name}\nSize: ${uploadedDepartments[department].fileSize} KB\n\n${uploadedDepartments[department].preview}`;
+                fileInput.value = '';
+                showAlert('departmentsAlert', 'Department file uploaded successfully.');
+            };
+            reader.onerror = () => {
+                showAlert('departmentsAlert', 'Unable to read the selected file.');
+            };
+            reader.readAsText(file);
+        }
+
+        function getSelectedText(select) {
+            return select.options[select.selectedIndex]?.text || select.value;
+        }
+
+        function removeSubject(event) {
+            const index = Number(event.target.dataset.index);
+            sampleSubjects.splice(index, 1);
+            renderSubjectsTable();
+            showAlert('subjectsAlert', 'Subject removed successfully.');
+        }
+
+        function removeUser(event) {
+            const index = Number(event.target.dataset.index);
+            users.splice(index, 1);
+            renderUsersTable();
+            updateCounts();
+            showAlert('usersAlert', 'User removed successfully.');
+        }
+
+        function showAlert(elementId, message) {
+            const el = document.getElementById(elementId);
+            el.textContent = message;
+            el.style.display = 'block';
+            setTimeout(() => el.style.display = 'none', 3200);
+        }
+
+        document.getElementById('addSubjectBtn').addEventListener('click', (event) => {
+            event.preventDefault();
+            const name = document.getElementById('subjectName').value.trim();
+            const code = document.getElementById('subjectCode').value.trim();
+            const type = document.getElementById('subjectType').value;
+            if (!name || !code) {
+                showAlert('subjectsAlert', 'Please enter both subject name and code.');
+                return;
+            }
+            sampleSubjects.push({ code, name, type });
+            document.getElementById('subjectName').value = '';
+            document.getElementById('subjectCode').value = '';
+            renderSubjectsTable();
+            showAlert('subjectsAlert', 'Subject added successfully.');
+        });
+
+        document.getElementById('addUserBtn').addEventListener('click', (event) => {
+            event.preventDefault();
+            const name = document.getElementById('newUserName').value.trim();
+            const email = document.getElementById('newUserEmail').value.trim();
+            const role = document.getElementById('newUserRole').value;
+            if (!name || !email) {
+                showAlert('usersAlert', 'Please add both name and email.');
+                return;
+            }
+            users.push({ name, email, role });
+            document.getElementById('newUserName').value = '';
+            document.getElementById('newUserEmail').value = '';
+            renderUsersTable();
+            updateCounts();
+            showAlert('usersAlert', 'User added successfully.');
+        });
+
+        document.getElementById('selectAllBtn').addEventListener('click', () => {
+            document.querySelectorAll('.attendance-status').forEach(select => select.value = 'Present');
+        });
+
+        document.getElementById('uploadDepartmentBtn').addEventListener('click', handleDepartmentUpload);
+
+        document.getElementById('deselectAllBtn').addEventListener('click', () => {
+            document.querySelectorAll('.attendance-status').forEach(select => select.value = 'Absent');
+        });
+
+        document.getElementById('saveAttendanceBtn').addEventListener('click', () => {
+            showAlert('attendanceAlert', 'Attendance records saved successfully.');
+        });
+
+        document.getElementById('generateReportBtn').addEventListener('click', () => {
+            const subject = getSelectedText(document.getElementById('reportSubject'));
+            const department = getSelectedText(document.getElementById('reportDepartment'));
+            document.getElementById('reportResult').textContent = `Report generated for ${subject} in ${department} department successfully.`;
+        });
+
+        document.getElementById('saveSettingsBtn').addEventListener('click', () => {
+            const mode = document.getElementById('themeMode').value;
+            applyTheme(mode);
+            showAlert('settingsAlert', `Settings saved: ${mode.charAt(0).toUpperCase() + mode.slice(1)} mode.`);
+        });
+
+        function applyTheme(mode) {
+            if (mode === 'light') {
+                document.body.classList.add('light-theme');
+            } else {
+                document.body.classList.remove('light-theme');
+            }
+        }
+
+        function updateCounts() {
+            const teacherCount = users.filter(u => u.role === 'Teacher').length;
+            const studentCount = users.filter(u => u.role === 'Student').length;
+            const totalCount = users.length;
+            document.getElementById('totalUsers').textContent = totalCount;
+            document.getElementById('totalTeachers').textContent = teacherCount;
+            document.getElementById('totalStudents').textContent = studentCount;
+            document.getElementById('attendancePercent').textContent = totalCount ? `${Math.round((studentCount / totalCount) * 100)}%` : '0%';
+        }
+
+        function initialize() {
+            setOptions(document.getElementById('adminDepartment'), sampleDepartments);
+            setOptions(document.getElementById('reportDepartment'), sampleDepartments);
+            setOptions(document.getElementById('departmentSelect'), sampleDepartments);
+            setOptions(document.getElementById('adminSubject'), sampleSubjects);
+            setOptions(document.getElementById('reportSubject'), sampleSubjects);
+            renderAttendanceTable();
+            renderSubjectsTable();
+            renderUsersTable();
+            updateCounts();
+        }
+
+        initialize();
+    </script>
+</body>
+</html>

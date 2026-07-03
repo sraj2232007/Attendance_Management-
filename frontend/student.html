@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Portal</title>
+  <style>
+    :root {
+      --bg: #07111f;
+      --panel: #0f172a;
+      --panel-2: #111c31;
+      --text: #e5eefc;
+      --muted: #92a4c8;
+      --accent: #22c55e;
+      --accent-2: #3b82f6;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --border: rgba(255,255,255,0.08);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Arial, sans-serif;
+      background: linear-gradient(135deg, #07111f 0%, #0b1730 100%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+    a { color: inherit; text-decoration: none; }
+    .app { display: grid; grid-template-columns: 260px 1fr; min-height: 100vh; }
+    .sidebar {
+      background: rgba(8,16,32,0.95); border-right: 1px solid var(--border); padding: 24px 18px;
+      display: flex; flex-direction: column; gap: 24px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; font-weight: 700; font-size: 1.1rem; }
+    .brand-logo { width: 42px; height: 42px; border-radius: 12px; object-fit: contain; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.12); }
+    .nav { display: grid; gap: 8px; }
+    .nav a { padding: 10px 12px; border-radius: 10px; color: var(--muted); border: 1px solid transparent; }
+    .nav a.active, .nav a:hover { background: rgba(59,130,246,0.16); color: white; border-color: rgba(59,130,246,0.28); }
+    .quick-card { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 14px; }
+    .quick-card h4 { margin: 0 0 8px; font-size: 0.95rem; }
+    .quick-card p { margin: 0; color: var(--muted); font-size: 0.86rem; }
+    .main { padding: 24px; }
+    .topbar { display:flex; justify-content:space-between; align-items:center; margin-bottom: 18px; }
+    .topbar h1 { margin: 0; font-size: 1.6rem; }
+    .topbar .user { display:flex; align-items:center; gap:12px; background: var(--panel); padding: 10px 14px; border-radius: 999px; border: 1px solid var(--border); }
+    .btn { border: none; cursor: pointer; padding: 10px 14px; border-radius: 10px; font-weight: 600; }
+    .btn-primary { background: linear-gradient(135deg, var(--accent-2), var(--accent)); color: white; }
+    .btn-muted { background: rgba(255,255,255,0.06); color: var(--text); border: 1px solid var(--border); }
+    .hero { background: linear-gradient(135deg, rgba(59,130,246,0.24), rgba(34,197,94,0.18)); border: 1px solid var(--border); border-radius: 20px; padding: 20px; margin-bottom: 18px; display:flex; justify-content:space-between; align-items:center; gap:16px; }
+    .hero h2 { margin: 0 0 6px; font-size: 1.3rem; }
+    .hero p { margin: 0; color: var(--muted); }
+    .cards { display:grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 18px; }
+    .card { background: var(--panel); border:1px solid var(--border); border-radius: 16px; padding: 16px; }
+    .card .label { color: var(--muted); font-size: 0.9rem; }
+    .card .value { font-size: 1.3rem; font-weight: 700; margin-top: 6px; }
+    .grid { display:grid; grid-template-columns: 1.3fr 1fr; gap: 16px; }
+    .panel { background: var(--panel); border:1px solid var(--border); border-radius: 16px; padding: 16px; }
+    .panel h3 { margin: 0 0 12px; font-size: 1rem; }
+    .scan-box { border: 1px dashed rgba(59,130,246,0.35); border-radius: 14px; padding: 16px; background: rgba(59,130,246,0.08); text-align:center; }
+    .scan-box .icon { font-size: 2rem; margin-bottom: 8px; }
+    .scan-box .status { color: var(--accent); font-weight: 600; margin-top: 8px; }
+    .controls { display:flex; flex-wrap:wrap; gap: 10px; margin-top: 12px; }
+    select, input { width: 100%; padding: 10px 12px; border-radius: 10px; border:1px solid var(--border); background: var(--panel-2); color: var(--text); }
+    .table-wrap table { width:100%; border-collapse: collapse; font-size: 0.95rem; }
+    .table-wrap th, .table-wrap td { text-align:left; padding: 10px 8px; border-bottom: 1px solid var(--border); }
+    .pill { display:inline-block; padding: 6px 10px; border-radius: 999px; font-size: 0.8rem; font-weight: 700; }
+    .pill.present { background: rgba(34,197,94,0.16); color: #86efac; }
+    .pill.absent { background: rgba(239,68,68,0.16); color: #fda4af; }
+    .pill.pending { background: rgba(245,158,11,0.16); color: #fde68a; }
+    .pill.paid { background: rgba(59,130,246,0.16); color: #bfdbfe; }
+    .muted { color: var(--muted); }
+    .small { font-size: 0.9rem; }
+    .stack { display:grid; gap: 10px; }
+    .notice { padding: 12px; border-radius: 12px; background: rgba(255,255,255,0.04); border: 1px solid var(--border); }
+    .actions { display:flex; gap:8px; flex-wrap:wrap; }
+    .link-btn {
+      display: block;
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, rgba(59,130,246,0.2), rgba(34,197,94,0.16));
+      border: 1px solid rgba(59,130,246,0.24);
+      color: white;
+      text-align: center;
+      font-weight: 600;
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+    .link-btn:hover { transform: translateY(-1px); background: linear-gradient(135deg, rgba(59,130,246,0.3), rgba(34,197,94,0.22)); }
+    @media (max-width: 960px) { .app { grid-template-columns: 1fr; } .sidebar { border-right:none; border-bottom:1px solid var(--border); } .cards { grid-template-columns: 1fr 1fr; } .grid { grid-template-columns:1fr; } }
+    @media (max-width: 640px) { .cards { grid-template-columns:1fr; } .hero { flex-direction:column; align-items:flex-start; } .topbar { flex-direction:column; align-items:flex-start; gap:10px;} }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <img src="logo.png.jpeg" alt="Attendance Logo" class="brand-logo" />
+        <div>Student Portal</div>
+      </div>
+      <nav class="nav">
+        <a href="#overview" class="active">🏠 Overview</a>
+        <a href="#attendance">📅 Attendance</a>
+        <a href="#notifications">🔔 Notifications</a>
+        <a href="#fines">⚠️ Fines</a>
+        <a href="#links">🔗 Quick Links</a>
+        <a href="#" id="logoutBtn">🚪 Logout</a>
+      </nav>
+      <div class="quick-card">
+        <h4>Live update</h4>
+        <p>Face scan attendance is saved instantly and appears in the teacher dashboard.</p>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="topbar">
+        <div>
+          <h1 id="pageTitle">Student Dashboard</h1>
+          <div class="muted small" id="studentMeta">Loading profile...</div>
+        </div>
+        <div class="user">
+          <div>
+            <div id="userName">Student</div>
+            <div class="muted small" id="userRole">Role</div>
+          </div>
+          <button class="btn btn-muted" id="logoutTopBtn">Logout</button>
+        </div>
+      </div>
+
+      <section class="hero" id="overview">
+        <div>
+          <h2>Welcome back, <span id="welcomeName">Student</span></h2>
+          <p>Track attendance, review notices, and check fines from one place.</p>
+        </div>
+      </section>
+
+      <section class="cards">
+        <div class="card">
+          <div class="label">Attendance Rate</div>
+          <div class="value" id="attendanceRate">--</div>
+        </div>
+        <div class="card">
+          <div class="label">Present Days</div>
+          <div class="value" id="presentCount">0</div>
+        </div>
+        <div class="card">
+          <div class="label">Pending Fines</div>
+          <div class="value" id="fineCount">0</div>
+        </div>
+        <div class="card">
+          <div class="label">New Alerts</div>
+          <div class="value" id="alertCount">0</div>
+        </div>
+      </section>
+
+      <section class="grid">
+        <div class="panel" id="attendance">
+          <h3>Face Scan Attendance</h3>
+          <div class="scan-box">
+            <div class="icon">📷</div>
+            <div><strong>Scan your face to mark attendance</strong></div>
+            <p class="muted small">Your attendance entry will be saved and reflected in the teacher dashboard instantly.</p>
+            <div class="controls">
+              <select id="subjectSelect">
+                <option value="DBMS">DBMS</option>
+                <option value="OOP">OOP</option>
+                <option value="AI">AI</option>
+              </select>
+              <select id="formSelect">
+                <option value="1">1st Year</option>
+                <option value="2">2nd Year</option>
+                <option value="3">3rd Year</option>
+                <option value="4">4th Year</option>
+              </select>
+              <select id="semesterSelect">
+                <option value="odd">Odd</option>
+                <option value="even">Even</option>
+              </select>
+              <input type="date" id="attendanceDate" />
+            </div>
+            <div class="controls">
+              <button class="btn btn-primary" id="scanBtn">Start Face Scan</button>
+              <button class="btn btn-muted" id="refreshBtn">Refresh</button>
+            </div>
+            <div class="status" id="scanStatus">Waiting for scan...</div>
+          </div>
+
+          <div class="panel" style="margin-top: 14px; padding: 12px 0 0; border: none; background: transparent;">
+            <h3>Recent Attendance</h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Date</th><th>Subject</th><th>Status</th></tr>
+                </thead>
+                <tbody id="attendanceBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="stack">
+          <div class="panel" id="notifications">
+            <h3>Notifications</h3>
+            <div id="notificationList" class="stack"></div>
+          </div>
+
+          <div class="panel" id="fines">
+            <h3>My Fines</h3>
+            <div id="fineList" class="stack"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const SESSION_KEY = 'currentUser';
+    const defaultStudent = { id: 1001, name: 'Mike Student', email: 'student@attendance.com', role: 'Student', rollNo: 'CS001' };
+
+    const defaultNotifications = [
+      { id: 1, title: 'Attendance Reminder', text: 'Please scan your face before the class ends.', time: '10 min ago' },
+      { id: 2, title: 'Fine Notice', text: 'A new fine has been uploaded by your teacher.', time: '1 hour ago' }
+    ];
+
+    function getCurrentUser() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null');
+        return saved || defaultStudent;
+      } catch {
+        return defaultStudent;
+      }
+    }
+
+    function getStudentRollNo(user) {
+      return user?.rollNo || user?.studentId || 'CS001';
+    }
+
+    function saveNotification(message, title = 'System') {
+      const list = JSON.parse(localStorage.getItem('studentNotifications') || 'null') || defaultNotifications;
+      const entry = { id: Date.now(), title, text: message, time: 'just now' };
+      list.unshift(entry);
+      localStorage.setItem('studentNotifications', JSON.stringify(list.slice(0, 8)));
+      renderNotifications();
+    }
+
+    function loadNotifications() {
+      return JSON.parse(localStorage.getItem('studentNotifications') || 'null') || defaultNotifications;
+    }
+
+    function renderNotifications() {
+      const list = loadNotifications();
+      const container = document.getElementById('notificationList');
+      container.innerHTML = list.map(item => `
+        <div class="notice">
+          <strong>${item.title}</strong>
+          <div class="small muted">${item.text}</div>
+          <div class="small muted">${item.time}</div>
+        </div>
+      `).join('');
+      document.getElementById('alertCount').textContent = list.length;
+    }
+
+    function renderFines() {
+      const user = getCurrentUser();
+      const rollNo = getStudentRollNo(user);
+      const fines = JSON.parse(localStorage.getItem('teacherDashboard_fines') || '[]');
+      const studentFines = fines.filter(item => item.rollNo === rollNo);
+      const container = document.getElementById('fineList');
+      if (!studentFines.length) {
+        container.innerHTML = '<div class="notice">No fines recorded yet.</div>';
+        document.getElementById('fineCount').textContent = '0';
+        return;
+      }
+      container.innerHTML = studentFines.map(fine => `
+        <div class="notice">
+          <strong>${fine.reason}</strong>
+          <div class="small muted">₹${fine.amount} • ${fine.type}</div>
+          <div class="small muted">${fine.date}</div>
+          <span class="pill ${fine.status}">${fine.status}</span>
+        </div>
+      `).join('');
+      document.getElementById('fineCount').textContent = studentFines.filter(f => f.status !== 'paid').length;
+    }
+
+    function renderAttendance() {
+      const user = getCurrentUser();
+      const rollNo = getStudentRollNo(user);
+      const rows = [];
+      for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        if (!key || !key.startsWith('attendance_')) continue;
+        const parts = key.split('_');
+        if (parts.length < 6) continue;
+        const roll = parts[parts.length - 1];
+        if (roll !== rollNo) continue;
+        const form = parts[1];
+        const semester = parts[2];
+        const subject = parts[3];
+        const date = parts[4];
+        const status = localStorage.getItem(key) === 'true' ? 'Present' : 'Absent';
+        rows.push({ date, subject, status, form, semester });
+      }
+      rows.sort((a, b) => b.date.localeCompare(a.date));
+      const tbody = document.getElementById('attendanceBody');
+      if (!rows.length) {
+        tbody.innerHTML = '<tr><td colspan="3" class="muted">No attendance records yet</td></tr>';
+        document.getElementById('attendanceRate').textContent = '0%';
+        document.getElementById('presentCount').textContent = '0';
+        return;
+      }
+      tbody.innerHTML = rows.slice(0, 8).map(item => `
+        <tr>
+          <td>${item.date}</td>
+          <td>${item.subject}</td>
+          <td><span class="pill ${item.status === 'Present' ? 'present' : 'absent'}">${item.status}</span></td>
+        </tr>
+      `).join('');
+      const present = rows.filter(r => r.status === 'Present').length;
+      const rate = Math.round((present / rows.length) * 100);
+      document.getElementById('attendanceRate').textContent = `${rate}%`;
+      document.getElementById('presentCount').textContent = present;
+    }
+
+    function markAttendance() {
+      const user = getCurrentUser();
+      const rollNo = getStudentRollNo(user);
+      const subject = document.getElementById('subjectSelect').value;
+      const form = document.getElementById('formSelect').value;
+      const semester = document.getElementById('semesterSelect').value;
+      const date = document.getElementById('attendanceDate').value || new Date().toISOString().split('T')[0];
+      const key = `attendance_${form}_${semester}_${subject}_${date}_${rollNo}`;
+      localStorage.setItem(key, 'true');
+      saveNotification(`Attendance marked for ${subject} on ${date}.`, 'Attendance Updated');
+      document.getElementById('scanStatus').textContent = `Attendance marked for ${subject} on ${date}.`;
+      renderAttendance();
+      renderFines();
+    }
+
+    function init() {
+      const user = getCurrentUser();
+      if (!user || !user.email) {
+        window.location.href = './login.html';
+        return;
+      }
+      document.getElementById('pageTitle').textContent = `${user.name.split(' ')[0]}'s Dashboard`;
+      document.getElementById('studentMeta').textContent = `${user.email} • Roll ${getStudentRollNo(user)}`;
+      document.getElementById('userName').textContent = user.name;
+      document.getElementById('userRole').textContent = user.role;
+      document.getElementById('welcomeName').textContent = user.name.split(' ')[0];
+      document.getElementById('attendanceDate').value = new Date().toISOString().split('T')[0];
+      renderNotifications();
+      renderFines();
+      renderAttendance();
+      document.getElementById('scanBtn').addEventListener('click', markAttendance);
+      document.getElementById('refreshBtn').addEventListener('click', () => { renderAttendance(); renderFines(); renderNotifications(); document.getElementById('scanStatus').textContent = 'Refreshed successfully.'; });
+      document.getElementById('logoutBtn').addEventListener('click', logout);
+      document.getElementById('logoutTopBtn').addEventListener('click', logout);
+    }
+
+    function logout() {
+      localStorage.removeItem(SESSION_KEY);
+      window.location.href = './login.html';
+    }
+
+    document.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>

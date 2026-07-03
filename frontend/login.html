@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Attendance Management - Professional Attendance Management</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="authContainer" class="auth-page">
+        <div class="auth-card">
+            <div class="brand">
+                <img src="logo.png.jpeg" alt="Attendance Logo" class="brand-logo" />
+                <div>
+                    <h1>Attendance Management</h1>
+                    <p>Professional access for students, teachers, and admins.</p>
+                </div>
+            </div>
+
+            <div class="tab-switch" role="tablist" aria-label="Authentication mode">
+                <button type="button" class="tab active" data-mode="login" aria-selected="true">Login</button>
+                <button type="button" class="tab" data-mode="signup" aria-selected="false">Sign Up</button>
+            </div>
+
+            <div id="authMessage" class="auth-message" aria-live="polite"></div>
+
+            <!-- Login Form -->
+            <form id="loginForm" class="auth-form active">
+                <h2>Welcome back</h2>
+                <p>Access your dashboard securely.</p>
+
+                <div class="form-group">
+                    <label for="loginEmail">Email Address</label>
+                    <input 
+                        id="loginEmail" 
+                        type="email" 
+                        placeholder="Enter your email"
+                        autocomplete="email"
+                        required>
+                    <span class="error-message" id="loginEmailError"></span>
+                </div>
+
+                <div class="form-group">
+                    <label for="loginRole">Select Your Role</label>
+                    <select id="loginRole">
+                        <option value="">-- Choose Role --</option>
+                        <option value="Student">Student Dashboard</option>
+                        <option value="Teacher">Teacher Dashboard</option>
+                        <option value="Admin">Admin Dashboard</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="loginPassword">Password</label>
+                    <input 
+                        id="loginPassword" 
+                        type="password" 
+                        placeholder="Enter your password"
+                        autocomplete="current-password"
+                        required>
+                    <span class="error-message" id="loginPasswordError"></span>
+                </div>
+
+                <div class="form-group checkbox">
+                    <input type="checkbox" id="rememberMe">
+                    <label for="rememberMe">Remember me</label>
+                </div>
+
+                <button type="submit" class="btn-primary">Sign In</button>
+
+                <div class="role-links">
+                    <button type="button" class="role-link-btn" data-role="Student">Student</button>
+                    <button type="button" class="role-link-btn" data-role="Teacher">Teacher</button>
+                    <button type="button" class="role-link-btn" data-role="Admin">Admin</button>
+                </div>
+            </form>
+
+            <!-- Signup Form -->
+            <form id="signupForm" class="auth-form">
+                <h2>Create an account</h2>
+                <p>Get started in just a few seconds.</p>
+
+                <div class="form-group">
+                    <label for="signupName">Full Name</label>
+                    <input 
+                        id="signupName" 
+                        type="text" 
+                        placeholder="Enter your full name"
+                        required>
+                    <span class="error-message" id="signupNameError"></span>
+                </div>
+
+                <div class="form-group">
+                    <label for="signupEmail">Email Address</label>
+                    <input 
+                        id="signupEmail" 
+                        type="email" 
+                        placeholder="Enter your email"
+                        autocomplete="email"
+                        required>
+                    <span class="error-message" id="signupEmailError"></span>
+                </div>
+
+                <div class="form-group">
+                    <label for="signupPassword">Password</label>
+                    <input 
+                        id="signupPassword" 
+                        type="password" 
+                        placeholder="Create a password (min 8 characters)"
+                        autocomplete="new-password"
+                        required>
+                    <div class="password-strength">
+                        <div class="strength-bar" id="strengthBar"></div>
+                    </div>
+                    <span class="error-message" id="signupPasswordError"></span>
+                </div>
+
+                <div class="form-group">
+                    <label for="signupConfirmPassword">Confirm Password</label>
+                    <input 
+                        id="signupConfirmPassword" 
+                        type="password" 
+                        placeholder="Re-enter your password"
+                        autocomplete="new-password"
+                        required>
+                    <span class="error-message" id="signupConfirmPasswordError"></span>
+                </div>
+
+                <div class="form-group">
+                    <label for="signupRole">Select Your Role</label>
+                    <select id="signupRole" required>
+                        <option value="">-- Choose Role --</option>
+                        <option value="Student">Student Dashboard</option>
+                        <option value="Teacher">Teacher Dashboard</option>
+                        <option value="Admin">Admin Dashboard</option>
+                    </select>
+                    <p class="role-help">Choose the dashboard you want to access after signup.</p>
+                    <span class="error-message" id="signupRoleError"></span>
+                </div>
+
+                <div class="form-group checkbox">
+                    <input type="checkbox" id="agreeTerms" required>
+                    <label for="agreeTerms">I agree to the Terms of Service</label>
+                    <span class="error-message" id="agreeTermsError"></span>
+                </div>
+
+                <button type="submit" class="btn-primary">Create Account</button>
+            </form>
+
+            <p class="auth-note">
+                <span id="switchHint">New here?</span>
+                <button type="button" id="switchModeButton" class="link-button">Create an account</button>
+            </p>
+        </div>
+    </div>
+
+    <!-- Dashboard Page -->
+    <div id="dashboardContainer" class="dashboard-page" style="display: none;">
+        <!-- Navigation -->
+        <nav class="navbar">
+            <div class="navbar-content">
+                <div class="navbar-brand">
+                    <span class="brand-icon">✓</span>
+                    <span>Attendance Flow</span>
+                </div>
+                <div class="navbar-user">
+                    <span class="user-name" id="userName"></span>
+                    <span class="user-role" id="userRole"></span>
+                    <button id="logoutBtn" class="btn-logout">Logout</button>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <div class="dashboard-content">
+            <!-- Sidebar -->
+            <aside class="sidebar">
+                <ul class="nav-menu">
+                    <li><a href="#dashboard" class="nav-link active" data-section="dashboard">📊 Dashboard</a></li>
+                    <li><a href="#attendance" class="nav-link" data-section="attendance">📋 Attendance</a></li>
+                    <li><a href="#attachments" class="nav-link" data-section="attachments">📎 Attachments</a></li>
+                    <li id="adminNav" style="display: none;"><a href="#admin" class="nav-link" data-section="admin">⚙️ Admin Panel</a></li>
+                </ul>
+            </aside>
+
+            <!-- Main Area -->
+            <main class="main-area">
+                <!-- Dashboard Section -->
+                <section id="dashboard" class="section active">
+                    <div class="section-header">
+                        <h1>Dashboard</h1>
+                        <p id="dashboardGreeting"></p>
+                    </div>
+                    <div class="cards-grid">
+                        <div class="info-card">
+                            <div class="card-icon">📊</div>
+                            <h3>Attendance Rate</h3>
+                            <p class="card-value" id="attendanceRate">--</p>
+                        </div>
+                        <div class="info-card">
+                            <div class="card-icon">📅</div>
+                            <h3>Total Classes</h3>
+                            <p class="card-value" id="totalClasses">--</p>
+                        </div>
+                        <div class="info-card">
+                            <div class="card-icon">📎</div>
+                            <h3>Files Uploaded</h3>
+                            <p class="card-value" id="filesUploaded">--</p>
+                        </div>
+                        <div class="info-card">
+                            <div class="card-icon">⏰</div>
+                            <h3>Last Active</h3>
+                            <p class="card-value" id="lastActive">Just now</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Attendance Section -->
+                <section id="attendance" class="section">
+                    <div class="section-header">
+                        <h1>Attendance Management</h1>
+                        <p>Track and manage attendance records</p>
+                    </div>
+                    <div id="studentAttendance" class="attendance-section">
+                        <table class="attendance-table">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Class</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="attendanceBody">
+                                <tr>
+                                    <td colspan="3" class="text-center">No attendance records yet</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div id="teacherAttendance" class="attendance-section" style="display: none;">
+                        <div class="teacher-controls">
+                            <button class="btn-secondary" id="markAttendanceBtn">Mark Attendance</button>
+                            <button class="btn-secondary" id="viewReportsBtn">View Reports</button>
+                        </div>
+                        <div id="teacherAttendanceList"></div>
+                    </div>
+                </section>
+
+                <!-- Attachments Section -->
+                <section id="attachments" class="section">
+                    <div class="section-header">
+                        <h1>File Management</h1>
+                        <p>Upload, manage, and share files</p>
+                    </div>
+
+                    <!-- Upload Area -->
+                    <div class="upload-area" id="uploadArea">
+                        <div class="upload-icon">📤</div>
+                        <h3>Drag files here or click to upload</h3>
+                        <p>Supported formats: PDF, DOC, DOCX, XLS, XLSX, Images</p>
+                        <input 
+                            type="file" 
+                            id="fileInput" 
+                            multiple 
+                            accept=".pdf,.doc,.docx,.xls,.xlsx,.png,.jpg,.jpeg,.gif"
+                            style="display: none;">
+                    </div>
+
+                    <!-- Files List -->
+                    <div class="files-section">
+                        <div class="section-title">
+                            <h2>Your Files</h2>
+                            <span class="file-count" id="fileCount">0 files</span>
+                        </div>
+                        <div class="files-list" id="filesList">
+                            <p class="empty-state">No files uploaded yet. Start by uploading a file above.</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Admin Panel Section -->
+                <section id="admin" class="section">
+                    <div class="section-header">
+                        <h1>Admin Panel</h1>
+                        <p>Manage users and system settings</p>
+                    </div>
+                    <div class="admin-content">
+                        <div class="admin-card">
+                            <h3>User Management</h3>
+                            <div id="usersList" class="users-table">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>Name</th>
+                                            <th>Email</th>
+                                            <th>Role</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="usersTableBody"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <div class="admin-card">
+                            <h3>System Statistics</h3>
+                            <div class="stats-grid">
+                                <div class="stat">
+                                    <span class="stat-label">Total Users</span>
+                                    <span class="stat-value" id="totalUsers">0</span>
+                                </div>
+                                <div class="stat">
+                                    <span class="stat-label">Active Today</span>
+                                    <span class="stat-value" id="activeUsers">0</span>
+                                </div>
+                                <div class="stat">
+                                    <span class="stat-label">Total Files</span>
+                                    <span class="stat-value" id="totalFilesSystem">0</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <!-- Modal for File Details -->
+    <div id="fileModal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalFileName"></h2>
+                <button class="btn-close" id="closeModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="file-details">
+                    <p><strong>Size:</strong> <span id="modalFileSize"></span></p>
+                    <p><strong>Type:</strong> <span id="modalFileType"></span></p>
+                    <p><strong>Uploaded:</strong> <span id="modalFileDate"></span></p>
+                </div>
+                <div class="modal-actions">
+                    <button class="btn-secondary" id="downloadBtn">Download</button>
+                    <button class="btn-danger" id="deleteBtn">Delete</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const STORAGE_SESSION_KEY = 'currentUser';
+        const API_BASE = 'http://localhost:8080/api';
+
+        function showMessage(text, type = 'info') {
+            const messageEl = document.getElementById('authMessage');
+            messageEl.textContent = text;
+            messageEl.className = `auth-message show ${type}`;
+        }
+
+        function switchMode(mode) {
+            const tabs = document.querySelectorAll('.tab');
+            const forms = document.querySelectorAll('.auth-form');
+
+            tabs.forEach((tab) => {
+                tab.classList.toggle('active', tab.dataset.mode === mode);
+                tab.setAttribute('aria-selected', String(tab.dataset.mode === mode));
+            });
+
+            forms.forEach((form) => {
+                form.classList.toggle('active', form.id === (mode === 'login' ? 'loginForm' : 'signupForm'));
+            });
+
+            const hint = document.getElementById('switchHint');
+            const button = document.getElementById('switchModeButton');
+
+            if (mode === 'login') {
+                hint.textContent = 'New here?';
+                button.textContent = 'Create an account';
+            } else {
+                hint.textContent = 'Already have an account?';
+                button.textContent = 'Sign in';
+            }
+        }
+
+        function redirectByRole(role) {
+            const normalizedRole = (role || '').toLowerCase();
+
+            if (normalizedRole === 'teacher') {
+                window.location.href = './teacher.html';
+            } else if (normalizedRole === 'admin') {
+                window.location.href = './admin.html';
+            } else {
+                window.location.href = './student.html';
+            }
+        }
+
+        async function loginUser(email, password) {
+            try {
+                const response = await fetch(`${API_BASE}/users/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
+
+                const data = await response.json().catch(() => ({ error: 'Unexpected response from backend' }));
+                if (!response.ok) {
+                    showMessage(data.error || 'Login failed', 'error');
+                    return null;
+                }
+                return data;
+            } catch (err) {
+                showMessage('Cannot reach backend. Make sure the Spring Boot server is running on localhost:8080.', 'error');
+                return null;
+            }
+        }
+
+        async function signupUser(name, email, password, role) {
+            try {
+                const response = await fetch(`${API_BASE}/users/register`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name, email, password, role })
+                });
+
+                const data = await response.json().catch(() => ({ error: 'Unexpected response from backend' }));
+                if (!response.ok) {
+                    showMessage(data.error || 'Signup failed', 'error');
+                    return null;
+                }
+                return data;
+            } catch (err) {
+                showMessage('Cannot reach backend. Make sure the Spring Boot server is running on localhost:8080.', 'error');
+                return null;
+            }
+        }
+
+        function initializeAuth() {
+            const savedUser = JSON.parse(localStorage.getItem(STORAGE_SESSION_KEY) || 'null');
+            if (savedUser) {
+                redirectByRole(savedUser.role);
+                return;
+            }
+
+            document.querySelectorAll('.tab').forEach((tab) => {
+                tab.addEventListener('click', () => switchMode(tab.dataset.mode));
+            });
+
+            document.getElementById('switchModeButton').addEventListener('click', () => {
+                const nextMode = document.getElementById('loginForm').classList.contains('active') ? 'signup' : 'login';
+                switchMode(nextMode);
+            });
+
+            document.getElementById('loginForm').addEventListener('submit', async (event) => {
+                event.preventDefault();
+
+                const email = document.getElementById('loginEmail').value.trim();
+                const password = document.getElementById('loginPassword').value;
+                const selectedRole = (document.getElementById('loginRole') && document.getElementById('loginRole').value) || '';
+
+                if (!email || !password) {
+                    showMessage('Please enter both email and password.', 'error');
+                    return;
+                }
+
+                const user = await loginUser(email, password);
+                if (!user) return;
+
+                if (selectedRole && selectedRole !== user.role) {
+                    showMessage(`Selected role (${selectedRole}) does not match account role (${user.role}). Please choose the correct role.`, 'error');
+                    return;
+                }
+
+                localStorage.setItem(STORAGE_SESSION_KEY, JSON.stringify(user));
+                showMessage('Login successful. Redirecting...', 'success');
+                setTimeout(() => redirectByRole(user.role), 700);
+            });
+
+            document.querySelectorAll('.role-link-btn').forEach((button) => {
+                button.addEventListener('click', () => {
+                    const role = button.dataset.role;
+                    const roleSelect = document.getElementById('loginRole');
+                    if (roleSelect) roleSelect.value = role;
+                    switchMode('login');
+                    showMessage(`Role set to ${role}. Please sign in.`, 'info');
+                    const emailInput = document.getElementById('loginEmail');
+                    if (emailInput) emailInput.focus();
+                });
+            });
+
+            document.getElementById('signupForm').addEventListener('submit', async (event) => {
+                event.preventDefault();
+
+                const name = document.getElementById('signupName').value.trim();
+                const email = document.getElementById('signupEmail').value.trim();
+                const password = document.getElementById('signupPassword').value;
+                const confirmPassword = document.getElementById('signupConfirmPassword').value;
+                const role = document.getElementById('signupRole').value;
+
+                if (!name || !email || !password || !confirmPassword || !role) {
+                    showMessage('Please complete all fields before creating an account.', 'error');
+                    return;
+                }
+
+                if (password.length < 8) {
+                    showMessage('Password must be at least 8 characters long.', 'error');
+                    return;
+                }
+
+                if (password !== confirmPassword) {
+                    showMessage('Passwords do not match. Please try again.', 'error');
+                    return;
+                }
+
+                const user = await signupUser(name, email, password, role);
+                if (!user) return;
+
+                localStorage.setItem(STORAGE_SESSION_KEY, JSON.stringify(user));
+                showMessage('Account created successfully. Redirecting...', 'success');
+                setTimeout(() => redirectByRole(user.role), 700);
+            });
+
+            switchMode('login');
+        }
+
+        document.addEventListener('DOMContentLoaded', initializeAuth);
+    </script>
+</body>
+</html>

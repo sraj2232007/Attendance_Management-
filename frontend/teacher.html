@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AIMT Teacher Attendance Dashboard</title>
+    <link rel="stylesheet" href="teacher.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+</head>
+<body>
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <div class="logo">
+                <img src="logo.png.jpeg" alt="AIMT Logo" class="logo-img">
+                <span>AIMT</span>
+            </div>
+            <p class="tagline">Academic Management</p>
+        </div>
+        
+        <nav class="sidebar-nav">
+            <ul>
+                <li><a href="#" data-section="dashboard" class="nav-link active">🏠 Dashboard</a></li>
+                <li><a href="#" data-section="attendance" class="nav-link">✅ Attendance</a></li>
+                <li><a href="#" data-section="subjects" class="nav-link">📚 Subjects</a></li>
+                <li><a href="#" data-section="fines" class="nav-link">⚠️ Fine System</a></li>
+                <li><a href="#" data-section="reports" class="nav-link">📊 Reports</a></li>
+                <li><a href="#" data-section="settings" class="nav-link">⚙️ Settings</a></li>
+                <li><a href="#" data-section="logout" class="nav-link">🚪 Logout</a></li>
+            </ul>
+        </nav>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Header -->
+        <header class="top-header">
+            <div class="header-left">
+                <h1>Teacher Attendance Management</h1>
+            </div>
+            <div class="header-right">
+                <div class="teacher-profile">
+                    <div class="profile-avatar">
+                        <img id="teacherAvatar" src="teacher_avatar.jpg" alt="Teacher">
+                    </div>
+                    <div class="profile-info">
+                        <p class="teacher-name" id="teacherName">Dr. Priya Sharma</p>
+                        <p class="teacher-title">Computer Science Dept.</p>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Dashboard Section -->
+        <section id="dashboard" class="content-section active">
+            <div class="section-header">
+                <h2>Welcome Back</h2>
+                <p class="section-subtitle">Here's your attendance overview for today</p>
+            </div>
+
+            <!-- Quick Stats -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">👥</div>
+                    <div class="stat-content">
+                        <p class="stat-label">Total Students</p>
+                        <p class="stat-value" id="totalStudents">0</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">✅</div>
+                    <div class="stat-content">
+                        <p class="stat-label">Present Today</p>
+                        <p class="stat-value" id="todayPresent">0</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">❌</div>
+                    <div class="stat-content">
+                        <p class="stat-label">Absent Today</p>
+                        <p class="stat-value" id="todayAbsent">0</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">📈</div>
+                    <div class="stat-content">
+                        <p class="stat-label">Attendance %</p>
+                        <p class="stat-value" id="todayPercent">0%</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Controls -->
+            <div class="controls-panel">
+                <div class="control-group">
+                    <label for="dashForm">Form/Year:</label>
+                    <select id="dashForm">
+                        <option value="1">1st Year (I)</option>
+                        <option value="2">2nd Year (II)</option>
+                        <option value="3">3rd Year (III)</option>
+                        <option value="4">4th Year (IV)</option>
+                    </select>
+                </div>
+                <div class="control-group">
+                    <label for="dashSemester">Semester:</label>
+                    <select id="dashSemester">
+                        <option value="odd">Odd</option>
+                        <option value="even">Even</option>
+                    </select>
+                </div>
+                <div class="control-group">
+                    <label for="dashSection">Section:</label>
+                    <select id="dashSection"></select>
+                </div>
+                <div class="control-group">
+                    <label for="dashSubject">Subject:</label>
+                    <select id="dashSubject"></select>
+                </div>
+                <div class="control-group">
+                    <label for="dashDate">Date:</label>
+                    <input type="date" id="dashDate">
+                </div>
+            </div>
+
+            <!-- Charts -->
+            <div class="charts-container">
+                <div class="chart-card">
+                    <h3>Weekly Attendance Trend</h3>
+                    <canvas id="attendanceChart"></canvas>
+                </div>
+                <div class="chart-card">
+                    <h3>Section Wise Attendance</h3>
+                    <canvas id="sectionChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- Attendance Section -->
+        <section id="attendance" class="content-section">
+            <div class="section-header">
+                <h2>Mark Attendance</h2>
+                <p class="section-subtitle">Select subject and mark student attendance</p>
+            </div>
+
+            <div class="controls-panel">
+                <div class="control-group">
+                    <label for="attForm">Form/Year:</label>
+                    <select id="attForm">
+                        <option value="1">1st Year (I)</option>
+                        <option value="2">2nd Year (II)</option>
+                        <option value="3">3rd Year (III)</option>
+                        <option value="4">4th Year (IV)</option>
+                    </select>
+                </div>
+                <div class="control-group">
+                    <label for="attSemester">Semester:</label>
+                    <select id="attSemester">
+                        <option value="odd">Odd</option>
+                        <option value="even">Even</option>
+                    </select>
+                </div>
+                <div class="control-group">
+                    <label for="attSection">Section:</label>
+                    <select id="attSection"></select>
+                </div>
+                <div class="control-group">
+                    <label for="attSubject">Subject:</label>
+                    <select id="attSubject"></select>
+                </div>
+                <div class="control-group">
+                    <label for="attDate">Date:</label>
+                    <input type="date" id="attDate">
+                </div>
+            </div>
+
+            <!-- Attendance Table -->
+            <div class="attendance-table-container">
+                <div class="table-header">
+                    <h3>Student List</h3>
+                    <div class="table-actions">
+                        <button id="selectAllBtn" class="btn-secondary">Select All</button>
+                        <button id="deselectAllBtn" class="btn-secondary">Deselect All</button>
+                    </div>
+                </div>
+                <table class="attendance-table" id="attendanceTableData">
+                    <thead>
+                        <tr>
+                            <th>Roll No.</th>
+                            <th>Student Name</th>
+                            <th>Present</th>
+                            <th>Notes</th>
+                        </tr>
+                    </thead>
+                    <tbody id="studentTableBody">
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="action-buttons">
+                <button id="saveAttendanceBtn" class="btn-primary">💾 Save Attendance</button>
+                <button id="generateQRBtn" class="btn-success">📱 Generate QR Code</button>
+                <button id="exportCSVBtn" class="btn-info">📥 Export to CSV</button>
+            </div>
+
+            <!-- QR Code Display -->
+            <div id="qrSection" class="qr-section hidden">
+                <h3>Attendance QR Code</h3>
+                <div id="qrContainer" class="qr-container"></div>
+                <p id="qrInfo" class="qr-info"></p>
+            </div>
+        </section>
+
+        <!-- Subjects Section -->
+        <section id="subjects" class="content-section">
+            <div class="section-header">
+                <h2>Subject Management</h2>
+                <p class="section-subtitle">AKTU Curriculum - Manage subjects and practicals</p>
+            </div>
+
+            <div class="controls-panel">
+                <div class="control-group">
+                    <label for="subForm">Form/Year:</label>
+                    <select id="subForm">
+                        <option value="1">1st Year (I)</option>
+                        <option value="2">2nd Year (II)</option>
+                        <option value="3">3rd Year (III)</option>
+                        <option value="4">4th Year (IV)</option>
+                    </select>
+                </div>
+                <div class="control-group">
+                    <label for="subSemester">Semester:</label>
+                    <select id="subSemester">
+                        <option value="odd">Odd</option>
+                        <option value="even">Even</option>
+                    </select>
+                </div>
+                <button id="addNewSubjectBtn" class="btn-primary">+ Add Subject</button>
+            </div>
+
+            <!-- Subjects List -->
+            <div class="subjects-list" id="subjectsList"></div>
+        </section>
+
+        <!-- Fine System Section -->
+        <section id="fines" class="content-section">
+            <div class="section-header">
+                <h2>Fine Management System</h2>
+                <p class="section-subtitle">Track and manage student fines and misconduct</p>
+            </div>
+
+            <div class="controls-panel">
+                <div class="control-group">
+                    <label for="fineForm">Form/Year:</label>
+                    <select id="fineForm">
+                        <option value="1">1st Year (I)</option>
+                        <option value="2">2nd Year (II)</option>
+                        <option value="3">3rd Year (III)</option>
+                        <option value="4">4th Year (IV)</option>
+                    </select>
+                </div>
+                <button id="addFineBtn" class="btn-primary">+ Record Fine</button>
+            </div>
+
+            <!-- Fines Table -->
+            <div class="fines-table-container">
+                <table class="fines-table">
+                    <thead>
+                        <tr>
+                            <th>Roll No.</th>
+                            <th>Student Name</th>
+                            <th>Fine Type</th>
+                            <th>Amount (₹)</th>
+                            <th>Reason</th>
+                            <th>Date</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="finesTableBody"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Reports Section -->
+        <section id="reports" class="content-section">
+            <div class="section-header">
+                <h2>Attendance Reports</h2>
+                <p class="section-subtitle">View comprehensive attendance analytics</p>
+            </div>
+
+            <div class="controls-panel">
+                <div class="control-group">
+                    <label for="reportForm">Form/Year:</label>
+                    <select id="reportForm">
+                        <option value="1">1st Year (I)</option>
+                        <option value="2">2nd Year (II)</option>
+                        <option value="3">3rd Year (III)</option>
+                        <option value="4">4th Year (IV)</option>
+                    </select>
+                </div>
+                <div class="control-group">
+                    <label for="reportSemester">Semester:</label>
+                    <select id="reportSemester">
+                        <option value="odd">Odd</option>
+                        <option value="even">Even</option>
+                    </select>
+                </div>
+                <button id="generateReportBtn" class="btn-primary">Generate Report</button>
+                <button id="exportReportBtn" class="btn-info">📥 Export Report</button>
+            </div>
+
+            <!-- Report Display -->
+            <div id="reportContainer" class="report-container"></div>
+        </section>
+
+        <!-- Settings Section -->
+        <section id="settings" class="content-section">
+            <div class="section-header">
+                <h2>Settings</h2>
+                <p class="section-subtitle">Customize your dashboard and preferences</p>
+            </div>
+
+            <div class="settings-container">
+                <!-- Teacher Profile Settings -->
+                <div class="settings-card">
+                    <h3>👤 Teacher Profile</h3>
+                    <div class="setting-row">
+                        <label for="settingTeacherName">Full Name:</label>
+                        <input type="text" id="settingTeacherName" placeholder="Enter your name">
+                    </div>
+                    <div class="setting-row">
+                        <label for="settingDepartment">Department:</label>
+                        <input type="text" id="settingDepartment" placeholder="Enter department">
+                    </div>
+                    <div class="setting-row">
+                        <label for="settingEmail">Email:</label>
+                        <input type="email" id="settingEmail" placeholder="Enter email">
+                    </div>
+                </div>
+
+                <!-- Appearance Settings -->
+                <div class="settings-card">
+                    <h3>🎨 Appearance</h3>
+                    <div class="setting-row">
+                        <label for="settingTheme">Theme:</label>
+                        <select id="settingTheme">
+                            <option value="dark">Dark Mode</option>
+                            <option value="light">Light Mode</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Default Settings -->
+                <div class="settings-card">
+                    <h3>⚙️ Defaults</h3>
+                    <div class="setting-row">
+                        <label for="settingDefaultForm">Default Form/Year:</label>
+                        <select id="settingDefaultForm">
+                            <option value="1">1st Year (I)</option>
+                            <option value="2">2nd Year (II)</option>
+                            <option value="3">3rd Year (III)</option>
+                            <option value="4">4th Year (IV)</option>
+                        </select>
+                    </div>
+                    <div class="setting-row">
+                        <label for="settingDefaultSemester">Default Semester:</label>
+                        <select id="settingDefaultSemester">
+                            <option value="odd">Odd</option>
+                            <option value="even">Even</option>
+                        </select>
+                    </div>
+                    <div class="setting-row">
+                        <label>Auto-save Attendance:</label>
+                        <input type="checkbox" id="settingAutosave">
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="settings-card">
+                    <h3>🔄 Data Management</h3>
+                    <div class="settings-actions">
+                        <button id="saveSettingsBtn" class="btn-primary">✓ Save Settings</button>
+                        <button id="resetSettingsBtn" class="btn-secondary">↻ Reset to Defaults</button>
+                        <button id="exportSettingsBtn" class="btn-info">📤 Export Data</button>
+                        <button id="importSettingsBtn" class="btn-secondary">📥 Import Data</button>
+                    </div>
+                    <input type="file" id="importSettingsFile" accept="application/json" style="display:none;">
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Modals -->
+    
+    <!-- Add Subject Modal -->
+    <div id="addSubjectModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Add New Subject</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="modalSubjectName">Subject Name:</label>
+                    <input type="text" id="modalSubjectName" placeholder="e.g., Database Management System">
+                </div>
+                <div class="form-group">
+                    <label for="modalSubjectCode">Subject Code:</label>
+                    <input type="text" id="modalSubjectCode" placeholder="e.g., CS201">
+                </div>
+                <div class="form-group">
+                    <label for="modalSubjectCredits">Credits:</label>
+                    <input type="number" id="modalSubjectCredits" min="1" max="4" value="3">
+                </div>
+                <div class="form-group">
+                    <label for="modalSubjectType">Type:</label>
+                    <select id="modalSubjectType">
+                        <option value="theory">Theory</option>
+                        <option value="practical">Practical</option>
+                        <option value="both">Theory + Practical</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="modalSubjectHours">Hours per Week:</label>
+                    <input type="number" id="modalSubjectHours" min="1" max="10" value="4">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button id="modalAddSubjectSave" class="btn-primary">Add Subject</button>
+                <button class="modal-close-btn btn-secondary">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Fine Modal -->
+    <div id="addFineModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Record Student Fine</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="modalFineStudent">Select Student:</label>
+                    <select id="modalFineStudent"></select>
+                </div>
+                <div class="form-group">
+                    <label for="modalFineType">Fine Type:</label>
+                    <select id="modalFineType">
+                        <option value="bunking">Class Bunking</option>
+                        <option value="misconduct">Misconduct</option>
+                        <option value="late">Late Submission</option>
+                        <option value="lab">Lab Absence</option>
+                        <option value="behavior">Behavioral Issue</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="modalFineAmount">Fine Amount (₹):</label>
+                    <input type="number" id="modalFineAmount" min="0" value="500">
+                </div>
+                <div class="form-group">
+                    <label for="modalFineReason">Reason/Details:</label>
+                    <textarea id="modalFineReason" rows="3" placeholder="Describe the issue..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="modalFineDate">Date:</label>
+                    <input type="date" id="modalFineDate">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button id="modalAddFineSave" class="btn-primary">Record Fine</button>
+                <button class="modal-close-btn btn-secondary">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div id="toastContainer" class="toast-container"></div>
+
+    <script src="teacher.js"></script>
+</body>
+</html>
